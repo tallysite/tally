@@ -10,6 +10,8 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <meta name="apple-mobile-web-app-title" content="Tally">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;1,600&display=swap">
   <script>
     // Il manifest (app installabile a schermo intero) solo fuori da iPhone/iPad.
     if (!(/iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1))) {
@@ -42,6 +44,61 @@
       #benvenuto { background: #111; color: #F5F5F7; } #benvenuto .home { background: #1C1C1E; color: #D1D1D6; } #benvenuto .home b { color: #fff; }
       html, body, #app, #splash { background: #111; }
     }
+
+    /* ===== Prima volta: schermata di benvenuto ===== */
+    #ciao { position: fixed; inset: 0; z-index: 5; display: none; overflow-y: auto; background: #fff; color: #1D1D1F;
+      font-family: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif; text-align: center; -webkit-font-smoothing: antialiased; transition: opacity .45s ease, transform .45s ease; }
+    #ciao.on { display: block; }
+    #ciao.via { opacity: 0; transform: scale(1.02); pointer-events: none; }
+    #ciao .in { min-height: 100%; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 48px 24px calc(36px + env(safe-area-inset-bottom, 0px)); position: relative; }
+    #ciao .alone { position: absolute; left: 50%; top: -300px; width: 680px; height: 680px; margin-left: -340px; border-radius: 50%; background: radial-gradient(circle, rgba(0,113,227,.13), rgba(0,113,227,0) 65%); pointer-events: none; animation: respira 6s ease-in-out infinite; }
+    @keyframes respira { 0%,100% { opacity: .7; transform: scale(1); } 50% { opacity: 1; transform: scale(1.08); } }
+    #ciao .logo { width: 84px; height: 84px; border-radius: 22px; box-shadow: 0 14px 34px rgba(0,0,0,.12), inset 0 0 0 1px rgba(0,0,0,.06); animation: pop .7s cubic-bezier(.2,.9,.3,1.3) both; position: relative; }
+    @keyframes pop { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
+    #ciao .saluto { margin-top: 24px; font-size: 15px; font-weight: 500; color: #86868B; }
+    #ciao .titolo { margin: 4px 0 0; font-size: clamp(44px, 7vw, 84px); font-weight: 600; letter-spacing: -.035em; line-height: 1.08; word-spacing: .08em; }
+    #ciao .titolo i { font-style: italic; }
+    #ciao .w { display: inline-block; white-space: nowrap; }
+    #ciao .ch { display: inline-block; opacity: 0; animation: su .7s cubic-bezier(.2,.8,.2,1) both; }
+    @keyframes su { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+    #ciao .dot { display: inline-block; width: .2em; height: .2em; border-radius: 50%; background: #0071E3; margin-left: .04em; opacity: 0; animation: rimbalzo .9s ease-out both; }
+    @keyframes rimbalzo { 0% { transform: translateY(-1.2em); opacity: 0; } 35% { transform: none; opacity: 1; } 55% { transform: translateY(-.35em); } 72% { transform: none; } 86% { transform: translateY(-.1em); } 100% { transform: none; opacity: 1; } }
+    #ciao .f { opacity: 0; animation: fade .6s ease both; }
+    @keyframes fade { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+    #ciao .sotto { margin-top: 14px; font-size: clamp(16px, 1.6vw, 20px); color: #6E6E73; }
+    #ciao .passi { display: flex; gap: 14px; margin-top: 44px; max-width: 820px; width: 100%; justify-content: center; }
+    #ciao .passo { flex: 1; max-width: 260px; padding: 18px 18px 16px; border-radius: 18px; background: #F5F5F7; text-align: left; box-sizing: border-box; }
+    #ciao .passo.su { background: #EAF3FE; }
+    #ciao .passo b { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #fff; color: #0071E3; font-size: 13px; font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.08); margin-bottom: 12px; }
+    #ciao .passo h4 { margin: 0 0 4px; font-size: 15px; font-weight: 600; }
+    #ciao .passo p { margin: 0; font-size: 12.5px; line-height: 1.5; color: #6E6E73; }
+    #ciao .mini { margin-top: 10px; border-radius: 10px; background: #fff; padding: 8px 10px; font-size: 11px; color: #6E6E73; line-height: 1.45; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+    #ciao .mini u, #ciao .blu { color: #0071E3; text-decoration: none; font-weight: 600; }
+    #ciao .inizia { margin-top: 40px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 52px; padding: 0 34px; border: 0; border-radius: 999px; background: #0071E3; color: #fff;
+      font: 500 16px 'Poppins', -apple-system, sans-serif; cursor: pointer; box-shadow: 0 10px 24px rgba(0,113,227,.3); transition: transform .15s ease, box-shadow .15s ease; }
+    #ciao .inizia:hover { transform: translateY(-1px); box-shadow: 0 14px 30px rgba(0,113,227,.36); }
+    #ciao .inizia:active { transform: scale(.98); }
+    #ciao .nota { margin-top: 16px; font-size: 12px; color: #86868B; }
+    @media (max-width: 720px) {
+      #ciao .in { justify-content: flex-start; padding-top: calc(64px + env(safe-area-inset-top, 0px)); }
+      #ciao .logo { width: 70px; height: 70px; border-radius: 18px; }
+      #ciao .titolo .w:first-child { display: block; }
+      #ciao .passi { flex-direction: column; gap: 8px; margin-top: 28px; max-width: 340px; }
+      #ciao .passo { max-width: none; display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 16px; }
+      #ciao .passo b { flex: none; width: 24px; height: 24px; font-size: 12px; margin: 0; }
+      #ciao .passo h4 { font-size: 13.5px; margin-bottom: 2px; }
+      #ciao .mini { display: none; }
+      #ciao .passo .solo-tel { display: inline; }
+      #ciao .inizia { width: 100%; max-width: 340px; margin-top: 28px; }
+    }
+    #ciao .solo-tel { display: none; }
+    @media (prefers-color-scheme: dark) {
+      #ciao { background: #111; color: #F5F5F7; }
+      #ciao .alone { background: radial-gradient(circle, rgba(10,132,255,.22), rgba(10,132,255,0) 65%); }
+      #ciao .passo { background: #1C1C1E; } #ciao .passo.su { background: #0F2A47; }
+      #ciao .passo b, #ciao .mini { background: #2C2C2E; } #ciao .passo p, #ciao .sotto { color: #AEAEB2; }
+      #ciao .logo { box-shadow: 0 14px 34px rgba(0,0,0,.5); }
+    }
   </style>
 </head>
 <body>
@@ -58,6 +115,24 @@
     <div class="home">📲 <b>Mettila nella schermata Home:</b> tocca <svg class="sh" viewBox="0 0 24 24" fill="none" stroke="#0071E3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M8 7l4-4 4 4M5 11v9h14v-9"/></svg> <b>Condividi</b> in basso, poi <b>Aggiungi alla schermata Home</b>. Da lì Tally si aprirà con un tocco.</div>
   </div>
 
+  <!-- Prima volta: benvenuto (poi non si vede più) -->
+  <div id="ciao" role="dialog" aria-label="Benvenuto in Tally">
+    <div class="in"><div class="alone"></div>
+      <svg class="logo" viewBox="0 0 120 120"><rect width="120" height="120" fill="#fff"/><g transform="translate(60 61) scale(1.12) translate(-62 -62)"><path d="M62.8 79.2V92H55.2Q47 92 42.4 88Q37.8 84 37.8 74.9V55.4H31.8V42.9H37.8V30.9H52.9V42.9H62.7V55.4H52.9V75.1Q52.9 77.3 53.9 78.3Q55 79.2 57.5 79.2Z" fill="#1D1D1F"/><circle cx="84" cy="85" r="8" fill="#0071E3"/></g></svg>
+      <div class="saluto f" style="animation-delay:.2s">Ciao! 👋</div>
+      <h1 class="titolo"><span class="w"><span class="ch" style="animation-delay:0.35s">B</span><span class="ch" style="animation-delay:0.40s">e</span><span class="ch" style="animation-delay:0.45s">n</span><span class="ch" style="animation-delay:0.50s">v</span><span class="ch" style="animation-delay:0.55s">e</span><span class="ch" style="animation-delay:0.60s">n</span><span class="ch" style="animation-delay:0.65s">u</span><span class="ch" style="animation-delay:0.70s">t</span><span class="ch" style="animation-delay:0.75s">o</span></span> <span class="w"><span class="ch" style="animation-delay:0.88s">i</span><span class="ch" style="animation-delay:0.93s">n</span></span> <span class="w"><i><span class="ch" style="animation-delay:1.06s">t</span><span class="ch" style="animation-delay:1.13s">a</span><span class="ch" style="animation-delay:1.20s">l</span><span class="ch" style="animation-delay:1.27s">l</span><span class="ch" style="animation-delay:1.34s">y</span></i><span class="dot" style="animation-delay:1.54s"></span></span></h1>
+      <div class="sotto f" style="animation-delay:1.79s">I tuoi soldi, finalmente chiari.</div>
+      <div class="passi">
+        <div class="passo f" style="animation-delay:1.94s"><b>1</b><div><h4>Accedi con Google</h4><p>Usi il tuo account: niente password nuove.</p></div></div>
+        <div class="passo su f" style="animation-delay:2.09s"><b>2</b><div><h4>Dai il permesso</h4><p>Google ti dirà che l'app «non è verificata». È normale per le app personali<span class="solo-tel">: tocca <span class="blu">Avanzate › Vai a Tally</span></span>.</p>
+          <div class="mini">Questa app non è verificata · <u>Avanzate</u> › <u>Vai a Tally</u></div></div></div>
+        <div class="passo f" style="animation-delay:2.24s"><b>3</b><div><h4>Scegli il tuo nome</h4><p>Tally crea il tuo archivio nel tuo Drive. Solo tuo.</p></div></div>
+      </div>
+      <button type="button" class="inizia f" id="inizia" style="animation-delay:2.44s">Inizia →</button>
+      <div class="nota f" style="animation-delay:2.54s">Gratis · I tuoi dati restano nel tuo Google Drive</div>
+    </div>
+  </div>
+
   <script>
     // Indirizzo dell'app Tally (Apps Script).
     var TALLY_EXEC = 'https://script.google.com/macros/s/AKfycbzDwzPBzY70KCJEyGpJ3j0Ktgom5zVALj43M800U55XqI2UQB2o1fGiosa5FVgDyVDF/exec';
@@ -67,6 +142,8 @@
     var q = new URLSearchParams(location.search);
     var forza = q.get('versione');
     var daHome = q.get('app') === '1';
+    var chiedeBenvenuto = q.get('benvenuto') === '1';
+    q.delete('benvenuto');
     q.delete('app');
     var telefono = /Android|iPhone|iPod|Windows Phone|Mobile/i.test(navigator.userAgent) && Math.min(screen.width, screen.height) < 700;
     var mobile = forza ? forza === 'mobile' : telefono;
@@ -86,16 +163,33 @@
     var ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
     var safari = /Safari\//.test(ua) && !/Chrome\/|Chromium\/|CriOS\/|Edg\/|OPR\/|Android/.test(ua);
     var firefox = /Firefox\/|FxiOS\//.test(ua);
-    if (ios && !daHome) {
-      // iPhone/iPad: pagina di benvenuto, così "Aggiungi alla schermata Home" salva l'icona «t.».
-      // L'indirizzo viene marcato con ?app=1: aprendo l'icona, Tally parte da solo.
-      try { history.replaceState(null, '', location.pathname + '?app=1'); } catch (e) {}
-      document.getElementById('apriTally').href = diretto;
-      document.getElementById('benvenuto').classList.add('on');
-      document.getElementById('splash').style.display = 'none';
-    } else if (ios || safari || firefox) {
-      location.replace(diretto);
+    // Prima volta (o ?benvenuto=1): schermata di benvenuto, poi si prosegue come sempre.
+    var primaVolta = false;
+    try { primaVolta = chiedeBenvenuto || !localStorage.getItem('tallyBenvenutoVisto'); } catch (e) {}
+    if (daHome) primaVolta = false;           // aperta dall'icona sulla Home: si entra subito
+
+    function prosegui() {
+      if (ios && !daHome) {
+        // iPhone/iPad: pagina di benvenuto, così "Aggiungi alla schermata Home" salva l'icona «t.».
+        // L'indirizzo viene marcato con ?app=1: aprendo l'icona, Tally parte da solo.
+        try { history.replaceState(null, '', location.pathname + '?app=1'); } catch (e) {}
+        document.getElementById('apriTally').href = diretto;
+        document.getElementById('benvenuto').classList.add('on');
+        document.getElementById('splash').style.display = 'none';
+      } else if (ios || safari || firefox) {
+        location.replace(diretto);
+      }
     }
+    if (primaVolta) {
+      var ciao = document.getElementById('ciao');
+      ciao.classList.add('on');
+      document.getElementById('inizia').addEventListener('click', function () {
+        try { localStorage.setItem('tallyBenvenutoVisto', '1'); } catch (e) {}
+        ciao.classList.add('via');
+        setTimeout(function () { ciao.classList.remove('on'); }, 460);
+        prosegui();
+      });
+    } else prosegui();
 
     var app = document.getElementById('app'), splash = document.getElementById('splash'), aiuto = document.getElementById('aiuto');
     aiuto.href = diretto;
@@ -109,6 +203,7 @@
     });
     // Se dopo qualche secondo qualcosa non va (es. accesso a Google bloccato dal browser), mostro il link di emergenza.
     setTimeout(function () {
+      if (document.getElementById('ciao').classList.contains('on')) return;
       aiuto.classList.add('on');
       setTimeout(function () { aiuto.classList.remove('on'); }, caricato ? 9000 : 30000);
     }, 7000);
