@@ -58,9 +58,17 @@
     p.set('shellurl', location.origin + location.pathname);
     var dentro = TALLY_EXEC + '?' + p.toString();
 
+    // Safari (iPhone, iPad, Mac) e Firefox bloccano l'accesso all'account Google dentro una pagina incorporata:
+    // su questi browser apro Tally direttamente (con la barra di Google, ma funziona).
+    var ua = navigator.userAgent;
+    var ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    var safari = /Safari\//.test(ua) && !/Chrome\/|Chromium\/|CriOS\/|Edg\/|OPR\/|Android/.test(ua);
+    var firefox = /Firefox\/|FxiOS\//.test(ua);
+    if (ios || safari || firefox) { location.replace(diretto); }
+
     var app = document.getElementById('app'), splash = document.getElementById('splash'), aiuto = document.getElementById('aiuto');
     aiuto.href = diretto;
-    app.src = dentro;
+    if (!(ios || safari || firefox)) app.src = dentro;
 
     var caricato = false;
     app.addEventListener('load', function () {
