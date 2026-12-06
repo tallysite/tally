@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Tally</title>
+  <meta name="description" content="Tally – le tue finanze personali, semplici.">
+  <meta name="theme-color" content="#F5F5F7">
+  <link rel="icon" type="image/png" sizes="48x48" href="favicon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Tally">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <style>
+    html, body { margin: 0; height: 100%; background: #F5F5F7; overflow: hidden; }
+    #app { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: #F5F5F7; }
+    @supports (height: 100dvh) { #app { height: 100dvh; } }
+    #splash { position: fixed; inset: 0; z-index: 2; display: grid; place-items: center; background: #F5F5F7; transition: opacity .45s ease; }
+    #splash.via { opacity: 0; pointer-events: none; }
+    #splash svg { width: 84px; height: 84px; border-radius: 22px; box-shadow: 0 12px 30px rgba(0,0,0,.10), inset 0 0 0 1px rgba(0,0,0,.06); animation: pulsa 1.6s ease-in-out infinite; }
+    @keyframes pulsa { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+    #aiuto { position: fixed; z-index: 3; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
+      font: 500 13px/1.3 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #fff; background: rgba(29,29,31,.92); padding: 10px 16px; border-radius: 999px;
+      text-decoration: none; white-space: nowrap; box-shadow: 0 10px 26px rgba(0,0,0,.2); transition: opacity .3s, transform .3s; }
+    #aiuto.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+    @media (prefers-color-scheme: dark) {
+      html, body, #app, #splash { background: #111; }
+    }
+  </style>
+</head>
+<body>
+  <iframe id="app" title="Tally" allow="clipboard-read; clipboard-write; fullscreen; autoplay; web-share"></iframe>
+  <div id="splash" aria-hidden="true">
+    <svg viewBox="0 0 120 120"><rect width="120" height="120" fill="#fff"/><g transform="translate(60 61) scale(1.12) translate(-62 -62)"><path d="M62.8 79.2V92H55.2Q47 92 42.4 88Q37.8 84 37.8 74.9V55.4H31.8V42.9H37.8V30.9H52.9V42.9H62.7V55.4H52.9V75.1Q52.9 77.3 53.9 78.3Q55 79.2 57.5 79.2Z" fill="#1D1D1F"/><circle cx="84" cy="85" r="8" fill="#0071E3"/></g></svg>
+  </div>
+  <a id="aiuto" target="_top" rel="noopener">Problemi ad accedere? Apri Tally qui →</a>
+
+  <script>
+    // Indirizzo dell'app Tally (Apps Script).
+    var TALLY_EXEC = 'https://script.google.com/macros/s/AKfycbzDwzPBzY70KCJEyGpJ3j0Ktgom5zVALj43M800U55XqI2UQB2o1fGiosa5FVgDyVDF/exec';
+
+    // Versione web o mobile: si sceglie da sola in base al dispositivo.
+    // Per forzarla: ?versione=web oppure ?versione=mobile
+    var q = new URLSearchParams(location.search);
+    var forza = q.get('versione');
+    var telefono = /Android|iPhone|iPod|Windows Phone|Mobile/i.test(navigator.userAgent) && Math.min(screen.width, screen.height) < 700;
+    var mobile = forza ? forza === 'mobile' : telefono;
+    q.delete('versione');
+
+    var p = new URLSearchParams();
+    if (mobile) p.set('mobile', '1');
+    q.forEach(function (v, k) { p.set(k, v); });            // es. ?recap=prova passa a Tally
+    var diretto = TALLY_EXEC + (p.toString() ? '?' + p.toString() : '');
+    p.set('shell', '1');
+    p.set('shellurl', location.origin + location.pathname);
+    var dentro = TALLY_EXEC + '?' + p.toString();
+
+    var app = document.getElementById('app'), splash = document.getElementById('splash'), aiuto = document.getElementById('aiuto');
+    aiuto.href = diretto;
+    app.src = dentro;
+
+    var caricato = false;
+    app.addEventListener('load', function () {
+      caricato = true;
+      setTimeout(function () { splash.classList.add('via'); }, 350);
+    });
+    // Se dopo qualche secondo qualcosa non va (es. accesso a Google bloccato dal browser), mostro il link di emergenza.
+    setTimeout(function () {
+      aiuto.classList.add('on');
+      setTimeout(function () { aiuto.classList.remove('on'); }, caricato ? 9000 : 30000);
+    }, 7000);
+
+    // Tally chiede di ricaricarsi (es. dopo la registrazione di un nuovo utente).
+    window.addEventListener('message', function (e) {
+      if (e && e.data && e.data.tally === 'ricarica') {
+        splash.classList.remove('via');
+        app.src = dentro + '&t=' + Date.now();
+      }
+    });
+  </script>
+</body>
+</html>
