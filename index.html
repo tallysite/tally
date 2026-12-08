@@ -10,6 +10,8 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <meta name="apple-mobile-web-app-title" content="Tally">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;1,600&display=swap">
   <script>
     // Il manifest (app installabile a schermo intero) solo fuori da iPhone/iPad.
     if (!(/iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1))) {
@@ -24,23 +26,71 @@
     #splash.via { opacity: 0; pointer-events: none; }
     #splash svg { width: 84px; height: 84px; border-radius: 22px; box-shadow: 0 12px 30px rgba(0,0,0,.10), inset 0 0 0 1px rgba(0,0,0,.06); animation: pulsa 1.6s ease-in-out infinite; }
     @keyframes pulsa { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
-    #aiuto { position: fixed; z-index: 3; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
-      font: 500 13px/1.3 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #fff; background: rgba(29,29,31,.92); padding: 10px 16px; border-radius: 999px;
-      text-decoration: none; white-space: nowrap; box-shadow: 0 10px 26px rgba(0,0,0,.2); transition: opacity .3s, transform .3s; }
-    #aiuto.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
-    #benvenuto { position: fixed; inset: 0; z-index: 4; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 32px 26px calc(32px + env(safe-area-inset-bottom, 0px));
-      background: #F5F5F7; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif; color: #1D1D1F; text-align: center; box-sizing: border-box; }
-    #benvenuto.on { display: flex; }
-    #benvenuto svg { width: 96px; height: 96px; border-radius: 24px; box-shadow: 0 14px 34px rgba(0,0,0,.12), inset 0 0 0 1px rgba(0,0,0,.06); }
-    #benvenuto h1 { margin: 4px 0 0; font-size: 30px; font-weight: 700; letter-spacing: -.02em; }
-    #benvenuto p { margin: 0; font-size: 15px; color: #6E6E73; max-width: 300px; line-height: 1.45; }
-    #benvenuto .apri { display: block; width: 100%; max-width: 320px; padding: 15px 0; border-radius: 14px; background: #0071E3; color: #fff; font-size: 17px; font-weight: 600; text-decoration: none; margin-top: 6px; }
-    #benvenuto .home { margin-top: 10px; max-width: 320px; padding: 14px 16px; border-radius: 16px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.06); font-size: 14px; line-height: 1.5; color: #3A3A3C; text-align: left; }
-    #benvenuto .home b { color: #1D1D1F; }
-    #benvenuto .sh { display: inline-block; vertical-align: -3px; width: 18px; height: 18px; }
+    @media (prefers-color-scheme: dark) { html, body, #app, #splash { background: #111; } }
+
+    /* ===== Schermate a tutto schermo (benvenuto + "aggiungi alla Home"): sempre dentro lo schermo, senza scorrere =====
+       Tutte le misure sono in "em": uno script sceglie la grandezza più grande che ci sta. */
+    .pieno { position: fixed; inset: 0; display: none; overflow: hidden; background: #fff; color: #1D1D1F; font-size: 16px;
+      font-family: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif; text-align: center; -webkit-font-smoothing: antialiased; transition: opacity .45s ease, transform .45s ease; }
+    .pieno.on { display: flex; align-items: center; justify-content: center; }
+    .pieno.via { opacity: 0; transform: scale(1.02); pointer-events: none; }
+    .pieno .box { position: relative; display: flex; flex-direction: column; align-items: center; width: 100%; box-sizing: border-box;
+      padding: calc(1.2em + env(safe-area-inset-top, 0px)) 1.4em calc(1.2em + env(safe-area-inset-bottom, 0px)); }
+    .pieno .alone { position: absolute; left: 50%; top: -55vh; width: 120vh; height: 120vh; margin-left: -60vh; border-radius: 50%; background: radial-gradient(circle, rgba(0,113,227,.12), rgba(0,113,227,0) 62%); pointer-events: none; animation: respira 6s ease-in-out infinite; }
+    @keyframes respira { 0%,100% { opacity: .7; transform: scale(1); } 50% { opacity: 1; transform: scale(1.08); } }
+    .pieno .logo { width: 5.25em; height: 5.25em; border-radius: 1.38em; box-shadow: 0 .9em 2.1em rgba(0,0,0,.12), inset 0 0 0 1px rgba(0,0,0,.06); animation: pop .7s cubic-bezier(.2,.9,.3,1.3) both; position: relative; flex: none; }
+    @keyframes pop { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
+    .pieno .saluto { margin-top: 1.4em; font-size: .95em; font-weight: 500; color: #86868B; }
+    .pieno .titolo { margin: .05em 0 0; font-size: 5.25em; font-weight: 600; letter-spacing: -.035em; line-height: 1.08; word-spacing: .08em; }
+    .pieno .titolo i { font-style: italic; }
+    .pieno .w { display: inline-block; white-space: nowrap; }
+    .pieno .ch { display: inline-block; opacity: 0; animation: su .7s cubic-bezier(.2,.8,.2,1) both; }
+    @keyframes su { from { opacity: 0; transform: translateY(.35em); } to { opacity: 1; transform: none; } }
+    .pieno .dot { display: inline-block; width: .2em; height: .2em; border-radius: 50%; background: #0071E3; margin-left: .04em; opacity: 0; animation: rimbalzo .9s ease-out both; }
+    @keyframes rimbalzo { 0% { transform: translateY(-1.2em); opacity: 0; } 35% { transform: none; opacity: 1; } 55% { transform: translateY(-.35em); } 72% { transform: none; } 86% { transform: translateY(-.1em); } 100% { transform: none; opacity: 1; } }
+    .pieno .f { opacity: 0; animation: fade .6s ease both; }
+    @keyframes fade { from { opacity: 0; transform: translateY(.6em); } to { opacity: 1; transform: none; } }
+    .pieno .sotto { margin-top: .7em; font-size: 1.25em; color: #6E6E73; }
+    .pieno .passi { display: flex; gap: .9em; margin-top: 2.6em; width: 52em; max-width: 100%; justify-content: center; }
+    .pieno .passo { flex: 1; padding: 1.15em 1.15em 1em; border-radius: 1.15em; background: #F5F5F7; text-align: left; box-sizing: border-box; }
+    .pieno .passo.su { background: #EAF3FE; }
+    .pieno .passo b { display: grid; place-items: center; width: 1.75em; height: 1.75em; border-radius: 50%; background: #fff; color: #0071E3; font-size: .82em; font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.08); margin-bottom: .9em; flex: none; }
+    .pieno .passo h4 { margin: 0 0 .25em; font-size: .95em; font-weight: 600; }
+    .pieno .passo p { margin: 0; font-size: .8em; line-height: 1.5; color: #6E6E73; }
+    .pieno .mini { margin-top: .8em; border-radius: .7em; background: #fff; padding: .6em .75em; font-size: .7em; color: #6E6E73; line-height: 1.45; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+    .pieno .mini u, .pieno .blu { color: #0071E3; text-decoration: none; font-weight: 600; }
+    .pieno .sh { display: inline-block; vertical-align: -.2em; width: 1.15em; height: 1.15em; }
+    .pieno .bottone { margin-top: 2.4em; display: inline-flex; align-items: center; justify-content: center; gap: .5em; height: 3.25em; padding: 0 2.1em; border: 0; border-radius: 999px; background: #0071E3; color: #fff;
+      font: 500 1em 'Poppins', -apple-system, sans-serif; cursor: pointer; text-decoration: none; box-shadow: 0 .6em 1.5em rgba(0,113,227,.3); transition: transform .15s ease, box-shadow .15s ease; -webkit-tap-highlight-color: transparent; }
+    .pieno .bottone:hover { transform: translateY(-1px); box-shadow: 0 .9em 1.9em rgba(0,113,227,.36); }
+    .pieno .bottone:active { transform: scale(.98); }
+    .pieno .nota { margin-top: 1em; font-size: .75em; color: #86868B; }
+    .pieno .solo-tel { display: none; }
+    /* Telefono e finestre strette: una colonna */
+    .pieno.stretto .titolo { font-size: 2.9em; }
+    .pieno.stretto .titolo .w:first-child { display: block; }
+    .pieno.stretto .logo { width: 4.4em; height: 4.4em; border-radius: 1.15em; }
+    .pieno.stretto .sotto { font-size: 1em; }
+    .pieno.stretto .passi { flex-direction: column; gap: .5em; margin-top: 1.7em; width: 21.5em; }
+    .pieno.stretto .passo { display: flex; gap: .75em; align-items: flex-start; padding: .8em .9em; border-radius: 1em; }
+    .pieno.stretto .passo b { width: 1.6em; height: 1.6em; font-size: .78em; margin: .1em 0 0; }
+    .pieno.stretto .passo h4 { font-size: .87em; margin-bottom: .1em; }
+    .pieno.stretto .passo p { font-size: .78em; }
+    .pieno.stretto .mini { display: none; }
+    .pieno.stretto .solo-tel { display: inline; }
+    .pieno.stretto .bottone { width: 21.5em; max-width: 100%; margin-top: 1.7em; }
+    /* Telefono in orizzontale: solo l'essenziale */
+    .pieno.basso .saluto, .pieno.basso .passo p, .pieno.basso .mini, .pieno.basso .nota { display: none; }
+    .pieno.basso .logo { width: 3.4em; height: 3.4em; border-radius: .9em; }
+    .pieno.basso .passi { margin-top: 1.4em; } .pieno.basso .bottone { margin-top: 1.4em; }
+    .pieno.basso .passo b { margin-bottom: .5em; }
+    #ciao { z-index: 5; } #benvenuto { z-index: 4; }
     @media (prefers-color-scheme: dark) {
-      #benvenuto { background: #111; color: #F5F5F7; } #benvenuto .home { background: #1C1C1E; color: #D1D1D6; } #benvenuto .home b { color: #fff; }
-      html, body, #app, #splash { background: #111; }
+      .pieno { background: #111; color: #F5F5F7; }
+      .pieno .alone { background: radial-gradient(circle, rgba(10,132,255,.2), rgba(10,132,255,0) 62%); }
+      .pieno .passo { background: #1C1C1E; } .pieno .passo.su { background: #0F2A47; }
+      .pieno .passo b, .pieno .mini { background: #2C2C2E; } .pieno .passo p, .pieno .sotto { color: #AEAEB2; }
+      .pieno .logo { box-shadow: 0 .9em 2.1em rgba(0,0,0,.5); }
     }
   </style>
 </head>
@@ -49,13 +99,37 @@
   <div id="splash" aria-hidden="true">
     <svg viewBox="0 0 120 120"><rect width="120" height="120" fill="#fff"/><g transform="translate(60 61) scale(1.12) translate(-62 -62)"><path d="M62.8 79.2V92H55.2Q47 92 42.4 88Q37.8 84 37.8 74.9V55.4H31.8V42.9H37.8V30.9H52.9V42.9H62.7V55.4H52.9V75.1Q52.9 77.3 53.9 78.3Q55 79.2 57.5 79.2Z" fill="#1D1D1F"/><circle cx="84" cy="85" r="8" fill="#0071E3"/></g></svg>
   </div>
-  <a id="aiuto" target="_top" rel="noopener">Problemi ad accedere? Apri Tally qui →</a>
-  <div id="benvenuto">
-    <svg viewBox="0 0 120 120"><rect width="120" height="120" fill="#fff"/><g transform="translate(60 61) scale(1.12) translate(-62 -62)"><path d="M62.8 79.2V92H55.2Q47 92 42.4 88Q37.8 84 37.8 74.9V55.4H31.8V42.9H37.8V30.9H52.9V42.9H62.7V55.4H52.9V75.1Q52.9 77.3 53.9 78.3Q55 79.2 57.5 79.2Z" fill="#1D1D1F"/><circle cx="84" cy="85" r="8" fill="#0071E3"/></g></svg>
-    <h1>Tally</h1>
-    <p>Le tue finanze personali, semplici.</p>
-    <a class="apri" id="apriTally">Apri Tally</a>
-    <div class="home">📲 <b>Mettila nella schermata Home:</b> tocca <svg class="sh" viewBox="0 0 24 24" fill="none" stroke="#0071E3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M8 7l4-4 4 4M5 11v9h14v-9"/></svg> <b>Condividi</b> in basso, poi <b>Aggiungi alla schermata Home</b>. Da lì Tally si aprirà con un tocco.</div>
+  <div id="benvenuto" class="pieno">
+    <div class="alone"></div><div class="box">
+      <svg class="logo" viewBox="0 0 120 120"><rect width="120" height="120" fill="#fff"/><g transform="translate(60 61) scale(1.12) translate(-62 -62)"><path d="M62.8 79.2V92H55.2Q47 92 42.4 88Q37.8 84 37.8 74.9V55.4H31.8V42.9H37.8V30.9H52.9V42.9H62.7V55.4H52.9V75.1Q52.9 77.3 53.9 78.3Q55 79.2 57.5 79.2Z" fill="#1D1D1F"/><circle cx="84" cy="85" r="8" fill="#0071E3"/></g></svg>
+      <div class="saluto f" style="animation-delay:.15s">Un ultimo tocco 📲</div>
+      <h1 class="titolo f" style="animation-delay:.25s;font-size:3.6em"><span class="w">Mettila</span> <span class="w">sulla <i>Home</i><span class="dot" style="animation-delay:.8s"></span></span></h1>
+      <div class="sotto f" style="animation-delay:.45s">Così Tally si apre con un tocco, come un'app.</div>
+      <div class="passi">
+        <div class="passo f" style="animation-delay:.6s"><b>1</b><div><h4>Tocca <svg class="sh" viewBox="0 0 24 24" fill="none" stroke="#0071E3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M8 7l4-4 4 4M5 11v9h14v-9"/></svg> Condividi</h4><p>È il pulsante in basso nella barra di Safari.</p></div></div>
+        <div class="passo su f" style="animation-delay:.75s"><b>2</b><div><h4><svg class="sh" viewBox="0 0 24 24" fill="none" stroke="#0071E3" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg> Aggiungi alla schermata Home</h4><p>Scorri un po' il menu se non lo vedi subito.</p></div></div>
+        <div class="passo f" style="animation-delay:.9s"><b>3</b><div><h4>Apri Tally dall'icona «t.»</h4><p>Da lì entri direttamente, senza passare di qui.</p></div></div>
+      </div>
+      <a class="bottone f" id="apriTally" style="animation-delay:1.05s">Per ora apri Tally qui →</a>
+    </div>
+  </div>
+
+  <!-- Prima volta: benvenuto (poi non si vede più) -->
+  <div id="ciao" class="pieno" role="dialog" aria-label="Benvenuto in Tally">
+    <div class="alone"></div><div class="box">
+      <svg class="logo" viewBox="0 0 120 120"><rect width="120" height="120" fill="#fff"/><g transform="translate(60 61) scale(1.12) translate(-62 -62)"><path d="M62.8 79.2V92H55.2Q47 92 42.4 88Q37.8 84 37.8 74.9V55.4H31.8V42.9H37.8V30.9H52.9V42.9H62.7V55.4H52.9V75.1Q52.9 77.3 53.9 78.3Q55 79.2 57.5 79.2Z" fill="#1D1D1F"/><circle cx="84" cy="85" r="8" fill="#0071E3"/></g></svg>
+      <div class="saluto f" style="animation-delay:.2s">Ciao! 👋</div>
+      <h1 class="titolo"><span class="w"><span class="ch" style="animation-delay:0.35s">B</span><span class="ch" style="animation-delay:0.40s">e</span><span class="ch" style="animation-delay:0.45s">n</span><span class="ch" style="animation-delay:0.50s">v</span><span class="ch" style="animation-delay:0.55s">e</span><span class="ch" style="animation-delay:0.60s">n</span><span class="ch" style="animation-delay:0.65s">u</span><span class="ch" style="animation-delay:0.70s">t</span><span class="ch" style="animation-delay:0.75s">o</span></span> <span class="w"><span class="ch" style="animation-delay:0.88s">i</span><span class="ch" style="animation-delay:0.93s">n</span></span> <span class="w"><i><span class="ch" style="animation-delay:1.06s">t</span><span class="ch" style="animation-delay:1.13s">a</span><span class="ch" style="animation-delay:1.20s">l</span><span class="ch" style="animation-delay:1.27s">l</span><span class="ch" style="animation-delay:1.34s">y</span></i><span class="dot" style="animation-delay:1.54s"></span></span></h1>
+      <div class="sotto f" style="animation-delay:1.79s">I tuoi soldi, finalmente chiari.</div>
+      <div class="passi">
+        <div class="passo f" style="animation-delay:1.94s"><b>1</b><div><h4>Accedi con Google</h4><p>Usi il tuo account: niente password nuove.</p></div></div>
+        <div class="passo su f" style="animation-delay:2.09s"><b>2</b><div><h4>Dai il permesso</h4><p>Google ti dirà che l'app «non è verificata». È normale per le app personali<span class="solo-tel">: tocca <span class="blu">Avanzate › Vai a Tally</span></span>.</p>
+          <div class="mini">Questa app non è verificata · <u>Avanzate</u> › <u>Vai a Tally</u></div></div></div>
+        <div class="passo f" style="animation-delay:2.24s"><b>3</b><div><h4>Scegli il tuo nome</h4><p>Tally crea il tuo archivio nel tuo Drive. Solo tuo.</p></div></div>
+      </div>
+      <button type="button" class="bottone f" id="inizia" style="animation-delay:2.44s">Inizia →</button>
+      <div class="nota f" style="animation-delay:2.54s">Gratis · I tuoi dati restano nel tuo Google Drive</div>
+    </div>
   </div>
 
   <script>
@@ -67,6 +141,8 @@
     var q = new URLSearchParams(location.search);
     var forza = q.get('versione');
     var daHome = q.get('app') === '1';
+    var chiedeBenvenuto = q.get('benvenuto') === '1';
+    q.delete('benvenuto');
     q.delete('app');
     var telefono = /Android|iPhone|iPod|Windows Phone|Mobile/i.test(navigator.userAgent) && Math.min(screen.width, screen.height) < 700;
     var mobile = forza ? forza === 'mobile' : telefono;
@@ -86,32 +162,42 @@
     var ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
     var safari = /Safari\//.test(ua) && !/Chrome\/|Chromium\/|CriOS\/|Edg\/|OPR\/|Android/.test(ua);
     var firefox = /Firefox\/|FxiOS\//.test(ua);
-    if (ios && !daHome) {
-      // iPhone/iPad: pagina di benvenuto, così "Aggiungi alla schermata Home" salva l'icona «t.».
-      // L'indirizzo viene marcato con ?app=1: aprendo l'icona, Tally parte da solo.
-      try { history.replaceState(null, '', location.pathname + '?app=1'); } catch (e) {}
-      document.getElementById('apriTally').href = diretto;
-      document.getElementById('benvenuto').classList.add('on');
-      document.getElementById('splash').style.display = 'none';
-    } else if (ios || safari || firefox) {
-      location.replace(diretto);
-    }
+    // Prima volta (o ?benvenuto=1): schermata di benvenuto, poi si prosegue come sempre.
+    var primaVolta = false;
+    try { primaVolta = chiedeBenvenuto || !localStorage.getItem('tallyBenvenutoVisto'); } catch (e) {}
+    if (daHome) primaVolta = false;           // aperta dall'icona sulla Home: si entra subito
 
-    var app = document.getElementById('app'), splash = document.getElementById('splash'), aiuto = document.getElementById('aiuto');
-    aiuto.href = diretto;
+    function prosegui() {
+      if (ios && !daHome) {
+        // iPhone/iPad: pagina di benvenuto, così "Aggiungi alla schermata Home" salva l'icona «t.».
+        // L'indirizzo viene marcato con ?app=1: aprendo l'icona, Tally parte da solo.
+        try { history.replaceState(null, '', location.pathname + '?app=1'); } catch (e) {}
+        document.getElementById('apriTally').href = diretto;
+        document.getElementById('benvenuto').classList.add('on');
+        document.getElementById('splash').style.display = 'none';
+      } else if (ios || safari || firefox) {
+        location.replace(diretto);
+      }
+    }
+    if (primaVolta) {
+      var ciao = document.getElementById('ciao');
+      ciao.classList.add('on');
+      document.getElementById('inizia').addEventListener('click', function () {
+        try { localStorage.setItem('tallyBenvenutoVisto', '1'); } catch (e) {}
+        ciao.classList.add('via');
+        setTimeout(function () { ciao.classList.remove('on'); }, 460);
+        prosegui();
+      });
+    } else prosegui();
+
+    var app = document.getElementById('app'), splash = document.getElementById('splash');
     if (!(ios || safari || firefox)) app.src = dentro;
-    else document.getElementById('aiuto').style.display = 'none';
 
     var caricato = false;
     app.addEventListener('load', function () {
       caricato = true;
       setTimeout(function () { splash.classList.add('via'); }, 350);
     });
-    // Se dopo qualche secondo qualcosa non va (es. accesso a Google bloccato dal browser), mostro il link di emergenza.
-    setTimeout(function () {
-      aiuto.classList.add('on');
-      setTimeout(function () { aiuto.classList.remove('on'); }, caricato ? 9000 : 30000);
-    }, 7000);
 
     // Tally chiede di ricaricarsi (es. dopo la registrazione di un nuovo utente).
     window.addEventListener('message', function (e) {
@@ -120,6 +206,26 @@
         app.src = dentro + '&t=' + Date.now();
       }
     });
+
+    // Adatta le schermate a tutto schermo: la grandezza più grande che sta nello schermo, senza scorrere.
+    function adatta() {
+      document.querySelectorAll('.pieno.on').forEach(function (el) {
+        var w = window.innerWidth, h = window.innerHeight, box = el.querySelector('.box');
+        el.classList.toggle('stretto', w < 760 || w / h < 0.9);
+        el.classList.toggle('basso', h < 480 && w > h);
+        var lo = 9, hi = el.classList.contains('stretto') ? 21 : 22;
+        for (var i = 0; i < 14; i++) {
+          var m = (lo + hi) / 2; el.style.fontSize = m + 'px';
+          if (box.scrollHeight <= h && box.scrollWidth <= w + 1) lo = m; else hi = m;
+        }
+        el.style.fontSize = lo + 'px';
+      });
+    }
+    window.addEventListener('resize', adatta);
+    window.addEventListener('orientationchange', function () { setTimeout(adatta, 250); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(adatta);
+    new MutationObserver(adatta).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] });
+    adatta();
   </script>
 </body>
 </html>
