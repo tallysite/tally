@@ -132,6 +132,25 @@
     </div>
   </div>
 
+  <!-- Accesso Google: compare se tally non riesce ad aprirsi dentro questa pagina
+       (Google non mostra accesso e autorizzazione dentro una pagina incorporata). -->
+  <div id="accesso" class="pieno" role="dialog" aria-label="Accedi con Google">
+    <div class="alone"></div><div class="box">
+      <svg class="logo" viewBox="0 0 120 120"><rect width="120" height="120" fill="#fff"/><g transform="translate(60 61) scale(1.12) translate(-62 -62)"><path d="M62.8 79.2V92H55.2Q47 92 42.4 88Q37.8 84 37.8 74.9V55.4H31.8V42.9H37.8V30.9H52.9V42.9H62.7V55.4H52.9V75.1Q52.9 77.3 53.9 78.3Q55 79.2 57.5 79.2Z" fill="#1D1D1F"/><circle cx="84" cy="85" r="8" fill="#0071E3"/></g></svg>
+      <div class="saluto f" style="animation-delay:.15s">Un passo con Google 🔐</div>
+      <h1 class="titolo f" style="font-size:3.2em;animation-delay:.3s">Accedi a <i>tally</i>.</h1>
+      <div class="sotto f" style="animation-delay:.45s">Google deve chiederti l'accesso, e dentro questa pagina non può farlo.</div>
+      <div class="passi">
+        <div class="passo f" style="animation-delay:.6s"><b>1</b><div><h4>Tocca «Accedi con Google»</h4><p>Si apre <i>tally</i> con la schermata di Google.</p></div></div>
+        <div class="passo su f" style="animation-delay:.75s"><b>2</b><div><h4>Scegli l'account e dai il permesso</h4><p>Se compare «app non verificata» è normale: tocca Avanzate.</p>
+          <div class="mini">Questa app non è verificata · <u>Avanzate</u> › <u>Vai a Tally</u></div></div></div>
+        <div class="passo f" style="animation-delay:.9s"><b>3</b><div><h4>Le prossime volte</h4><p>Riapri questo link: entri direttamente.</p></div></div>
+      </div>
+      <a class="bottone f" id="accedi" target="_top" style="animation-delay:1.05s">Accedi con Google →</a>
+      <div class="nota f" style="animation-delay:1.15s">Hai più account Google? Se vedi un errore, apri il link in una finestra in incognito ed entra con un solo account.</div>
+    </div>
+  </div>
+
   <script>
     // Indirizzo dell'app Tally (Apps Script).
     var TALLY_EXEC = 'https://script.google.com/macros/s/AKfycbzDwzPBzY70KCJEyGpJ3j0Ktgom5zVALj43M800U55XqI2UQB2o1fGiosa5FVgDyVDF/exec';
@@ -162,6 +181,26 @@
     var ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
     var safari = /Safari\//.test(ua) && !/Chrome\/|Chromium\/|CriOS\/|Edg\/|OPR\/|Android/.test(ua);
     var firefox = /Firefox\/|FxiOS\//.test(ua);
+    // Chrome, Edge e Android aprono tally dentro questa pagina (senza la barra di Google).
+    var incorporata = !(ios || safari || firefox);
+    var giaEntrato = false;
+    try { giaEntrato = !!localStorage.getItem('tallyEntrato'); } catch (e) {}
+    // Se su questo browser tally non riesce ad aprirsi qui dentro (es. cookie bloccati, errore 401),
+    // dopo il primo tentativo lo apro sempre direttamente, come su Safari.
+    try { if (incorporata && localStorage.getItem('tallyDiretto')) incorporata = false; } catch (e) {}
+    var timerAccesso = null;
+    // Se tally non dà segni di vita (di solito: serve l'accesso o il permesso di Google),
+    // invece di una pagina bianca mostro come entrare.
+    function avviaControlloAccesso() {
+      if (!incorporata) return;
+      clearTimeout(timerAccesso);
+      timerAccesso = setTimeout(function () {
+        var acc = document.getElementById('accesso');
+        document.getElementById('accedi').href = diretto;
+        acc.classList.add('on');
+        document.getElementById('splash').style.display = 'none';
+      }, giaEntrato ? 25000 : 12000);
+    }
     // Prima volta (o ?benvenuto=1): schermata di benvenuto, poi si prosegue come sempre.
     var primaVolta = false;
     try { primaVolta = chiedeBenvenuto || !localStorage.getItem('tallyBenvenutoVisto'); } catch (e) {}
@@ -175,7 +214,7 @@
         document.getElementById('apriTally').href = diretto;
         document.getElementById('benvenuto').classList.add('on');
         document.getElementById('splash').style.display = 'none';
-      } else if (ios || safari || firefox) {
+      } else if (!incorporata) {
         location.replace(diretto);
       }
     }
@@ -184,6 +223,10 @@
       ciao.classList.add('on');
       document.getElementById('inizia').addEventListener('click', function () {
         try { localStorage.setItem('tallyBenvenutoVisto', '1'); } catch (e) {}
+        // Primo ingresso da Chrome/Edge/Android: accesso e permesso di Google non funzionano
+        // dentro questa pagina, quindi apro tally direttamente. Dalla volta dopo si entra da qui.
+        if (incorporata && !giaEntrato) { splash.style.display = ''; splash.classList.remove('via'); location.href = diretto; return; }
+        avviaControlloAccesso();
         ciao.classList.add('via');
         setTimeout(function () { ciao.classList.remove('on'); }, 460);
         prosegui();
@@ -191,7 +234,11 @@
     } else prosegui();
 
     var app = document.getElementById('app'), splash = document.getElementById('splash');
-    if (!(ios || safari || firefox)) app.src = dentro;
+    if (incorporata) app.src = dentro;
+    if (!primaVolta) avviaControlloAccesso();
+    document.getElementById('accedi').addEventListener('click', function () {
+      try { localStorage.setItem('tallyDiretto', '1'); } catch (e) {}
+    });
 
     var caricato = false;
     app.addEventListener('load', function () {
@@ -201,6 +248,15 @@
 
     // Tally chiede di ricaricarsi (es. dopo la registrazione di un nuovo utente).
     window.addEventListener('message', function (e) {
+      if (e && e.data && e.data.tally === 'pronta') {
+        // tally si è aperta davvero qui dentro: l'accesso Google su questo browser funziona.
+        giaEntrato = true;
+        try { localStorage.setItem('tallyEntrato', '1'); } catch (er) {}
+        clearTimeout(timerAccesso);
+        var acc = document.getElementById('accesso');
+        if (acc.classList.contains('on')) { acc.classList.add('via'); setTimeout(function () { acc.classList.remove('on'); acc.classList.remove('via'); }, 460); }
+        return;
+      }
       if (e && e.data && e.data.tally === 'ricarica') {
         splash.classList.remove('via');
         app.src = dentro + '&t=' + Date.now();
