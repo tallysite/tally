@@ -156,12 +156,15 @@
     p.set('shellurl', location.origin + location.pathname);
     var dentro = TALLY_EXEC + '?' + p.toString();
 
-    // Safari (iPhone, iPad, Mac) e Firefox bloccano l'accesso all'account Google dentro una pagina incorporata:
+    // Safari (iPhone, iPad, Mac), Firefox e Android bloccano l'accesso all'account Google dentro una pagina incorporata:
     // su questi browser apro Tally direttamente (con la barra di Google, ma funziona).
     var ua = navigator.userAgent;
     var ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
     var safari = /Safari\//.test(ua) && !/Chrome\/|Chromium\/|CriOS\/|Edg\/|OPR\/|Android/.test(ua);
     var firefox = /Firefox\/|FxiOS\//.test(ua);
+    // Android (Chrome, Edge, icona nella Home…): dentro la pagina incorporata Google non può mostrare
+    // l'accesso né l'autorizzazione, e chi non è già riconosciuto vede "Errore 401". Apro Tally direttamente.
+    var android = /Android/i.test(ua);
     // Prima volta (o ?benvenuto=1): schermata di benvenuto, poi si prosegue come sempre.
     var primaVolta = false;
     try { primaVolta = chiedeBenvenuto || !localStorage.getItem('tallyBenvenutoVisto'); } catch (e) {}
@@ -175,7 +178,7 @@
         document.getElementById('apriTally').href = diretto;
         document.getElementById('benvenuto').classList.add('on');
         document.getElementById('splash').style.display = 'none';
-      } else if (ios || safari || firefox) {
+      } else if (ios || safari || firefox || android) {
         location.replace(diretto);
       }
     }
@@ -191,7 +194,7 @@
     } else prosegui();
 
     var app = document.getElementById('app'), splash = document.getElementById('splash');
-    if (!(ios || safari || firefox)) app.src = dentro;
+    if (!(ios || safari || firefox || android)) app.src = dentro;
 
     var caricato = false;
     app.addEventListener('load', function () {
